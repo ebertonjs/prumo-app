@@ -29,6 +29,7 @@ document.getElementById('f').onsubmit = async e => {
   const r = await fetch('/login', {method: 'POST', headers: {'x-caderno': '1', 'content-type': 'application/json'}, body: JSON.stringify({usuario: document.getElementById('u').value, senha: document.getElementById('s').value})});
   if (r.ok) location = '/'; else document.getElementById('m').textContent = r.status === 429 ? 'Muitas tentativas. Aguarde 15 minutos.' : 'Usuário ou senha incorretos.';
 };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>

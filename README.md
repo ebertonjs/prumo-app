@@ -87,7 +87,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app:app --host 0.0.0.0 --port 8800
 ```
 
-Abra `http://IP-DO-SERVIDOR:8800`. Para exigir login, defina a senha do admin com `.venv/bin/python auth.py`.
+Abra `http://IP-DO-SERVIDOR:8800`. Para ver o app com dados de exemplo (só em instalação nova): `.venv/bin/python demo.py`. Para exigir login, defina a senha do admin com `.venv/bin/python auth.py`.
+
+## Atualizar e trocar o nome do serviço
+
+Para atualizar, copie os arquivos novos por cima e reinicie o serviço. Quem instalou antes com o nome `caderno-noc` pode migrar para `prumo`, sem perder dados nem o HTTPS, com `bash migrar-nome.sh` (se algo falhar, ele volta ao serviço antigo sozinho).
 
 ## Backup
 
@@ -111,6 +115,10 @@ Em **Ajustes**, cole o "Endereço secreto no formato iCal" da sua agenda. É som
 - Usuário de leitura só enxerga as áreas liberadas, e o servidor confere isso a cada pedido.
 - O texto formatado é limpo antes de ser exibido, para não executar código colado.
 - Sem scripts, fontes ou imagens de terceiros: tudo vem do próprio servidor.
+
+## Página do projeto
+
+A página de apresentação está em `docs/index.html`. Para publicá-la, ative o GitHub Pages em *Settings → Pages* com a pasta `/docs`.
 
 ## Licenças
 

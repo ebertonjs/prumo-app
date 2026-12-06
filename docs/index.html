@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prumo · Notas, agenda, tarefas e diário no seu servidor</title>
+<meta name="description" content="Prumo reúne notas adesivas, textos, agenda com escala, tarefas e diário num só lugar. Open source, instalável no celular e hospedado por você.">
+<meta name="theme-color" content="#0b0e1a">
+<meta property="og:title" content="Prumo">
+<meta property="og:description" content="Notas, agenda, tarefas e diário num só lugar. Seu, no seu servidor.">
+<meta property="og:image" content="img/notas.png">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<style>
+@font-face{font-family:'Prumo Sans';font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Prumo Mono';font-weight:300 700;font-display:swap;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2')}
+:root{--bg:#0b0e1a;--painel:#121728;--card:#1a2136;--borda:#2a3352;--txt:#eef1fb;--suave:#9aa5c4;--pri:#5eead4;--cta:#a78bfa;--grad:linear-gradient(120deg,#a78bfa,#5eead4)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 'Prumo Sans',system-ui,sans-serif;background:radial-gradient(900px 500px at 100% -5%,#2a1f5c66,transparent 60%),radial-gradient(700px 400px at -10% 40%,#0f4c4a40,transparent 60%),var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:6px}
+.c{width:min(1120px,92vw);margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:#0b0e1acc;backdrop-filter:blur(10px);border-bottom:1px solid #2a335266}
+header .c{display:flex;align-items:center;gap:20px;height:68px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;text-decoration:none}
+.marca img{width:34px;height:34px;border-radius:9px}
+nav{margin-left:auto;display:flex;gap:22px;align-items:center}
+nav a{text-decoration:none;color:var(--suave);font-size:15px}
+nav a:hover{color:var(--txt)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--borda);background:var(--card);color:var(--txt)}
+.bt.p{background:var(--grad);color:#160c33;border-color:transparent}
+.bt:hover{filter:brightness(1.1)}
+.hero{padding:84px 0 40px;display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,64px);line-height:1.04;margin:0 0 18px;letter-spacing:-.025em}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--suave);font-size:19px;margin:0 0 28px;max-width:30em}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.selos{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;font:13px 'Prumo Mono',monospace;color:var(--suave)}
+.selos span{border:1px solid var(--borda);border-radius:99px;padding:3px 12px}
+.tela{border:1px solid var(--borda);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px #0009,0 0 0 1px #ffffff08 inset;background:var(--painel)}
+.tela img{display:block;width:100%;height:auto}
+section{padding:72px 0}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+.sub{color:var(--suave);max-width:38em;margin:0 0 40px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cartao{background:var(--painel);border:1px solid var(--borda);border-radius:18px;padding:24px}
+.cartao h3{margin:0 0 8px;font-size:19px}
+.cartao p{margin:0;color:var(--suave);font-size:15.5px}
+.cartao .i{width:42px;height:42px;border-radius:12px;background:var(--card);display:grid;place-items:center;margin-bottom:16px;color:var(--pri)}
+.cartao svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.dois.inv .tela{order:-1}
+.lista{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.lista li{padding-left:28px;position:relative;color:var(--suave)}
+.lista li::before{content:"";position:absolute;left:0;top:.5em;width:14px;height:14px;border-radius:50%;background:var(--grad)}
+.lista b{color:var(--txt)}
+.faixa{background:#0d1120;border-block:1px solid #2a335266}
+.cel{display:block;width:min(760px,100%);margin:0 auto;border-radius:18px}
+pre{margin:0;background:#070a14;border:1px solid var(--borda);border-radius:14px;padding:18px 20px;overflow:auto;font:14.5px/1.7 'Prumo Mono',monospace;color:#d6e2ff}
+pre i{color:#6f7aa0;font-style:normal}
+details{border-bottom:1px solid var(--borda);padding:18px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--pri);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--suave);margin:12px 0 0;max-width:46em}
+footer{padding:44px 0;border-top:1px solid var(--borda);color:var(--suave);font-size:14.5px}
+footer .c{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.hero,.dois{grid-template-columns:1fr}.dois.inv .tela{order:0}.grade{grid-template-columns:1fr 1fr}nav a:not(.bt){display:none}.hero{padding-top:44px}}
+@media(max-width:560px){.grade{grid-template-columns:1fr}section{padding:52px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="c">
+  <a class="marca" href="#"><img src="img/icon.png" alt="">Prumo</a>
+  <nav aria-label="Principal"><a href="#recursos">Recursos</a><a href="#temas">Temas</a><a href="#celular">Celular</a><a href="#instalar">Instalar</a><a href="#perguntas">Perguntas</a>
+  <a class="bt" href="https://github.com/ebertonjs/prumo-app">GitHub</a></nav>
+</div></header>
+
+<main>
+<div class="c hero">
+  <div>
+    <h1>Seu dia em <span>prumo</span>.</h1>
+    <p>Notas adesivas, textos, agenda com escala, tarefas e diário num só lugar. Roda no seu servidor, abre no celular e os dados ficam com você.</p>
+    <div class="acoes"><a class="bt p" href="#instalar">Instalar o Prumo</a><a class="bt" href="https://github.com/ebertonjs/prumo-app">Ver no GitHub</a></div>
+    <div class="selos"><span>open source · MIT</span><span>sem rastreamento</span><span>instalável (PWA)</span></div>
+  </div>
+  <div class="tela"><img src="img/notas.png" alt="Mural de notas adesivas do Prumo no tema Fibra" width="1280" height="776"></div>
+</div>
+
+<section id="recursos"><div class="c">
+  <h2>Tudo o que você anota, no mesmo lugar</h2>
+  <p class="sub">Seis ferramentas que conversam entre si, sem conta em serviço de terceiros e sem depender de internet para funcionar.</p>
+  <div class="grade">
+    <div class="cartao"><div class="i"><svg viewBox="0 0 24 24"><path d="M5 3h14v12l-6 6H5z"/><path d="M13 21v-6h6"/></svg></div><h3>Notas adesivas</h3><p>Arraste, fixe, minimize e cole prints. O OCR lê o texto das imagens e a lixeira guarda por 30 dias.</p></div>
+    <div class="cartao"><div class="i"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></div><h3>Bloco de texto</h3><p>Textos organizados em pastas, busca que ignora acento e formatação opcional com fontes, cores e marca-texto.</p></div>
+    <div class="cartao"><div class="i"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Agenda e escala</h3><p>Calendário com feriados, férias e folgas. Escala 12x36, dias fixos ou ciclo, e leitura do Google Agenda.</p></div>
+    <div class="cartao"><div class="i"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 3-3M4 14l2 2 3-3M12 7h8M12 15h8"/></svg></div><h3>Tarefas</h3><p>Prazo, prioridade, passos e repetição semanal, mensal ou a cada dia de escala.</p></div>
+    <div class="cartao"><div class="i"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><h3>Diário</h3><p>Registros com hora automática, itens em aberto, duração e um resumo do dia pronto para copiar.</p></div>
+    <div class="cartao"><div class="i"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5M17 6a3 3 0 0 1 0 6M18 15c2 .4 3.2 1.8 3.5 4"/></svg></div><h3>Pessoas</h3><p>Crie usuários administradores ou somente leitura e libere só as áreas que cada um pode ver.</p></div>
+  </div>
+</div></section>
+
+<section class="faixa"><div class="c dois">
+  <div>
+    <h2>A linha do turno</h2>
+    <p class="sub" style="margin-bottom:0">Quem trabalha em escala vê, no menu, se está em serviço, quanto falta para acabar e quando começa o próximo turno. Os registros do diário aparecem marcados na barra.</p>
+    <ul class="lista"><li><b>12x36, 5x2, 6x1</b> ou dias fixos da semana</li><li><b>Horário livre</b>, inclusive turno que passa da meia-noite</li><li><b>Sem escala?</b> A linha some e o dia vira à meia-noite</li></ul>
+  </div>
+  <div class="tela"><img src="img/diario.png" alt="Diário do Prumo com itens em aberto e resumo do dia" width="1280" height="776" loading="lazy"></div>
+</div></section>
+
+<section><div class="c dois inv">
+  <div>
+    <h2>Seu jeito de organizar</h2>
+    <p class="sub" style="margin-bottom:0">Mude a ordem dos blocos de cada tela e esconda o que você não usa. A agenda mostra só o que importa para a sua rotina.</p>
+    <ul class="lista"><li><b>Personalizar</b> em cada tela, com ◀ ▶ e Ocultar</li><li><b>Pastas</b> no bloco de texto, com arrastar e soltar</li><li><b>Sincroniza</b> entre PC e celular sozinho</li></ul>
+  </div>
+  <div class="tela"><img src="img/agenda.png" alt="Agenda do Prumo com escala, feriados e férias" width="1280" height="776" loading="lazy"></div>
+</div></section>
+
+<section id="temas" class="faixa"><div class="c">
+  <h2>Três temas, uma identidade</h2>
+  <p class="sub">Fibra (escuro, violeta e ciano), Papel (claro e quente) e Console (preto e âmbar).</p>
+  <div class="tela"><img src="img/temas.png" alt="Os temas Fibra, Papel e Console lado a lado" width="1800" height="358" loading="lazy"></div>
+</div></section>
+
+<section id="celular"><div class="c">
+  <h2>Instale como app no celular</h2>
+  <p class="sub">O Prumo é um app web instalável (PWA). No Android, abra o seu endereço no Chrome e toque em <b>Instalar app</b>. No iPhone, use o Safari: Compartilhar → <b>Adicionar à Tela de Início</b>. Abre em tela cheia, com ícone próprio, sem loja e sem APK.</p>
+  <img class="cel" src="img/celular.png" alt="Prumo no celular: notas, agenda e diário" width="1230" height="800" loading="lazy">
+</div></section>
+
+<section id="instalar" class="faixa"><div class="c">
+  <h2>Instale em minutos</h2>
+  <p class="sub">Testado em Raspberry Pi OS e Debian. Antes, redirecione as portas 80 e 443 do roteador para o servidor.</p>
+<pre><i># baixar e instalar com HTTPS</i>
+git clone https://github.com/ebertonjs/prumo-app.git
+cd prumo-app
+bash instalar.sh seu.dominio.com
+
+<i># só para testar, sem domínio, com dados de exemplo</i>
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+.venv/bin/python demo.py
+.venv/bin/uvicorn app:app --host 0.0.0.0 --port 8800</pre>
+</div></section>
+
+<section id="perguntas"><div class="c">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Meus dados ficam onde?</summary><p>No seu servidor, num banco SQLite e em arquivos de texto. O Prumo não envia nada a terceiros. O backup no Google Drive é opcional e criptografado.</p></details>
+  <details><summary>Funciona sem internet?</summary><p>Funciona na sua rede local. Para usar de fora de casa você precisa de um domínio com HTTPS. O app instalado depende de o servidor estar ligado.</p></details>
+  <details><summary>Dá para usar em equipe?</summary><p>Sim, de forma simples: há usuários administradores e somente leitura, com as áreas liberadas para cada um. Ainda não há comentários nem edição simultânea.</p></details>
+  <details><summary>É só para quem trabalha em turno?</summary><p>Não. A escala é opcional. Sem ela, o Prumo é um conjunto de notas, agenda, tarefas e diário para qualquer rotina.</p></details>
+  <details><summary>Qual é a licença?</summary><p>MIT: você pode usar, modificar e distribuir. As fontes embutidas (Space Grotesk e JetBrains Mono) usam a SIL Open Font License.</p></details>
+</div></section>
+</main>
+
+<footer><div class="c"><span>Prumo · código aberto sob licença MIT</span><a href="https://github.com/ebertonjs/prumo-app">github.com/ebertonjs/prumo-app</a></div></footer>
+</body>
+</html>

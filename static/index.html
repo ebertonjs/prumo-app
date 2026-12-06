@@ -280,14 +280,14 @@ header h1{font-size:24px;font-weight:700}
 <body>
 <nav aria-label="Seções"><strong class="marca-app"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--card)"/><circle cx="16" cy="6" r="1.8" fill="none" stroke-width="1.2" style="stroke:var(--suave)"/><path d="M16 7.8V12" stroke-width="1.2" style="stroke:var(--suave)"/><path d="M12 12h8l2 4.5L16 27 10 16.5z" stroke="none" style="fill:var(--pri)"/><path d="M16 12v15l6-10.5-2-4.5z" stroke="none" style="fill:var(--cta)" opacity=".75"/></svg>Prumo</strong><button id="turno" type="button" hidden></button><button id="vNotas" data-v="notas" class=on><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-6 6H5z"/><path d="M13 21v-6h6"/></svg><span>Notas</span></button><button id="vBloco" data-v="bloco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h6"/></svg><span>Bloco</span></button><button id="vAgenda" data-v="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Agenda</span></button><button id="vTarefas" data-v="tarefas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 2 2 3-4M4 17l2 2 3-4M12 7h8M12 17h8"/></svg><span>Tarefas</span></button><button id="vDiario" data-v="diario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18"/></svg><span>Diário</span></button><button id="abrirConf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
 <div class="conteudo">
-<header><h1 id="titulo">Notas</h1><input id="q" type="search" placeholder="Pesquisar nas notas" aria-label="Pesquisar nas notas"><button id="personalizar" type="button" aria-pressed="false" hidden>Personalizar</button><button id="organizar">Organizar</button><button id="abrirLixo">Lixeira</button><button id="nova" class="cta">+ Nova nota</button><span id="estado" role="status"></span></header>
+<header><h1 id="titulo">Notas</h1><input id="q" type="search" name="pesquisa-notas" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" data-lpignore="true" data-1p-ignore placeholder="Pesquisar nas notas" aria-label="Pesquisar nas notas"><button id="personalizar" type="button" aria-pressed="false" hidden>Personalizar</button><button id="organizar">Organizar</button><button id="abrirLixo">Lixeira</button><button id="nova" class="cta">+ Nova nota</button><span id="estado" role="status"></span></header>
 <dialog id="conf" aria-labelledby="cTit">
   <h2 id="cTit">Ajustes</h2>
   <h3>Tema</h3>
   <div id="temas"></div>
   <details id="minhaSenha"><summary>Trocar minha senha</summary>
-    <label>Senha atual <input id="sAtual" type="password" autocomplete="current-password"></label>
-    <label>Nova senha (mín. 12) <input id="sNova" type="password" autocomplete="new-password"></label>
+    <form onsubmit="return false" autocomplete="off" style="display:contents"><label>Senha atual <input id="sAtual" type="password" autocomplete="current-password"></label></form>
+    <form onsubmit="return false" autocomplete="off" style="display:contents"><label>Nova senha (mín. 12) <input id="sNova" type="password" autocomplete="new-password"></label></form>
     <div class="acoes"><button id="sTrocar">Trocar senha</button></div>
     <small id="sStatus" role="status"></small>
   </details>
@@ -296,7 +296,7 @@ header h1{font-size:24px;font-weight:700}
   <div id="uLista" class="pilha"></div>
   <details id="uForm"><summary>Criar ou alterar usuário</summary>
     <label>Nome (minúsculas, sem espaço) <input id="uNome" maxlength="30" autocomplete="off" autocapitalize="none"></label>
-    <label>Senha (mín. 12; vazia mantém a atual) <input id="uSenha" type="password" autocomplete="new-password"></label>
+    <form onsubmit="return false" autocomplete="off" style="display:contents"><label>Senha (mín. 12; vazia mantém a atual) <input id="uSenha" type="password" autocomplete="new-password"></label></form>
     <label>Tipo <select id="uPapel"><option value="leitura">Somente leitura</option><option value="admin">Admin</option></select></label>
     <fieldset id="uAreas"><legend>O que a leitura pode ver</legend>
       <label><input type="checkbox" value="notas"> Notas</label><label><input type="checkbox" value="bloco" checked> Bloco</label><label><input type="checkbox" value="agenda"> Agenda</label><label><input type="checkbox" value="tarefas"> Tarefas</label><label><input type="checkbox" value="diario" checked> Diário</label>
@@ -306,7 +306,7 @@ header h1{font-size:24px;font-weight:700}
   <small id="uStatus" role="status"></small>
   <h3>Google Agenda (somente leitura)</h3>
   <small id="gaEstado"></small>
-  <label>Endereço secreto no formato iCal <input id="gaUrl" type="password" autocomplete="off"></label>
+  <form onsubmit="return false" autocomplete="off" style="display:contents"><label>Endereço secreto no formato iCal <input id="gaUrl" type="password" autocomplete="off"></label></form>
   <small>No PC: Google Agenda &gt; engrenagem &gt; Configurações &gt; clique na sua agenda &gt; Integrar agenda &gt; Endereço secreto no formato iCal.</small>
   <div class="acoes"><button id="gaConectar">Conectar agenda</button><button id="gaRemover">Desconectar</button></div>
   <small id="gaStatus" role="status"></small>
@@ -322,8 +322,8 @@ header h1{font-size:24px;font-weight:700}
     <small>1. Em um PC com navegador e rclone (rclone.org/downloads), rode:</small>
     <pre>rclone authorize "drive"</pre>
     <small>2. Entre na sua conta Google e copie o código que aparecer no terminal.</small>
-    <label>3. Cole o código <input id="gToken" type="password" autocomplete="off"></label>
-    <label>4. Crie a senha do backup (mín. 8) <input id="gSenha" type="password" autocomplete="new-password"></label>
+    <form onsubmit="return false" autocomplete="off" style="display:contents"><label>3. Cole o código <input id="gToken" type="password" autocomplete="off"></label></form>
+    <form onsubmit="return false" autocomplete="off" style="display:contents"><label>4. Crie a senha do backup (mín. 8) <input id="gSenha" type="password" autocomplete="new-password"></label></form>
     <small>Anote a senha fora do Pi. Sem ela o backup da nuvem não abre.</small>
     <div class="acoes"><button id="gConectar">Conectar</button></div>
   </details>
@@ -430,15 +430,26 @@ const $ = s => document.querySelector(s);
 const el = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 let pos = {}, topo = 1, pendentes = 0;
 try { pos = JSON.parse(localStorage.getItem('pos')) || {}; } catch {}
-let salvo = '', esperaPos;
+let salvo = '', esperaPos, posPendente = false;
 let eu = {usuario: 'admin', papel: 'admin', areas: []};
 const leitor = () => eu.papel !== 'admin';
 const podeVer = v => !leitor() || eu.areas.includes(v);
 // posições, notas fixadas e minimizadas ficam num registro no Pi
 function guardar() {
   if (leitor()) return;
-  clearTimeout(esperaPos);
-  esperaPos = setTimeout(() => {
+  clearTimeout(esperaPos); posPendente = true;
+  esperaPos = setTimeout(async () => {
+    // outro PC pode ter posicionado notas novas: junta antes de gravar, para não apagar as dele
+    try {
+      const l = (await api('/api/notas?categoria=layout')).sort((a, b) => a.id - b.id)[0];
+      if (l) {
+        const dele = JSON.parse(l.corpo);
+        for (const [k, v] of Object.entries(dele.pos || {})) pos[k] ??= v;
+        const antigo = de('layout')[0];
+        if (!antigo || antigo.id !== l.id) { itens = itens.filter(x => x.tipo !== 'layout'); itens.push({id: l.id, tipo: 'layout', d: dele}); }
+      }
+    } catch {}
+    posPendente = false;
     const novo = JSON.stringify(pos);
     if (novo === salvo) return;
     salvo = novo;
@@ -1500,7 +1511,17 @@ api('/api/eu').then(u => {
   $('#rico').contentEditable = String(!leitor());
   return api('/api/notas');
 }).then(ns => {
+  montar(ns, true);
+  let v; try { v = localStorage.getItem('vista'); } catch {}
+  vista(v);
+});
+// monta (ou remonta) tudo a partir do que está no servidor
+let assinatura = '';
+function montar(ns, primeira) {
+  if (primeira) $('#q').value = '';
   ns.reverse();
+  const idAtual = atual?.id;
+  assinatura = JSON.stringify(ns.map(n => [n.id, n.atualizado, n.categoria]));
   itens = ns.filter(n => TIPOS.includes(n.categoria)).sort((a, b) => a.id - b.id).flatMap(n => { try { return [{id: n.id, tipo: n.categoria, d: JSON.parse(n.corpo)}]; } catch { return []; } });
   // na primeira vez, aproveita as posições que este navegador já tinha
   const noPi = de('layout')[0]?.d.pos;
@@ -1510,14 +1531,27 @@ api('/api/eu').then(u => {
   for (const n of leitor() ? [] : ns.filter(velha)) { delete pos[n.id]; api('/api/notas/' + n.id, {method: 'DELETE'}).then(contarLixo); }
   const lixados = ns.filter(n => n.categoria.startsWith('lixo:') && !velha(n)).length;
   $('#abrirLixo').textContent = 'Lixeira' + (lixados ? ' (' + lixados + ')' : '');
-  $('#mural').append(...ns.filter(n => !['bloco', ...TIPOS].includes(n.categoria) && !n.categoria.startsWith('lixo:')).map(criarNota)); guardar(); altura();
+  $('#mural').replaceChildren(...ns.filter(n => !['bloco', ...TIPOS].includes(n.categoria) && !n.categoria.startsWith('lixo:')).map(criarNota)); guardar(); altura();
   abas = ns.filter(n => n.categoria === 'bloco').sort((a, b) => a.id - b.id);
-  abrirAba(abas[0] || null);
-  listarAbas(); mostrarLista(true);
+  abrirAba(abas.find(x => x.id === idAtual) || abas[0] || null);
+  listarAbas(); if (primeira) mostrarLista(true);
   if (leitor()) { $('#abrirLixo').hidden = true; }
-  let v; try { v = localStorage.getItem('vista'); } catch {}
-  vista(v);
-});
+  if (!primeira) desenhar();
+}
+// outro PC pode ter mudado algo: ao voltar para a aba, e de tempos em tempos, confere o servidor
+const ocupado = () => pendentes > 0 || posPendente || document.querySelector('dialog[open]') || document.activeElement?.closest('textarea, input, select, [contenteditable=true]');
+async function sincronizar() {
+  if (document.hidden || ocupado()) return;
+  try {
+    const ns = await api('/api/notas');
+    if (ocupado()) return;
+    const sig = JSON.stringify([...ns].reverse().map(n => [n.id, n.atualizado, n.categoria]));
+    if (sig !== assinatura) montar(ns, false);
+  } catch {}
+}
+document.addEventListener('visibilitychange', sincronizar);
+addEventListener('focus', sincronizar);
+setInterval(sincronizar, 20000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </div>
