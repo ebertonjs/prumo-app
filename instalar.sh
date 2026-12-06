@@ -16,17 +16,21 @@ echo "== 2/4 Senha para entrar no site (minimo 12)"
 [ -f data/login.json ] || until .venv/bin/python auth.py; do echo "Tente de novo."; done
 
 echo "== 3/4 Servico e nginx"
-sudo rm -f /etc/systemd/system/caderno-noc.service.d/dominio.conf
-sudo tee /etc/systemd/system/caderno-noc.service >/dev/null <<EOF
+# quem já usava o nome antigo mantém serviço e site; instalação nova usa "prumo"
+SVC=prumo; SITE=prumo
+[ -e /etc/systemd/system/caderno-noc.service ] && SVC=caderno-noc
+[ -e /etc/nginx/sites-available/caderno ] && SITE=caderno
+sudo rm -f /etc/systemd/system/$SVC.service.d/dominio.conf
+sudo tee /etc/systemd/system/$SVC.service >/dev/null <<EOF
 [Unit]
-Description=Caderno NOC
+Description=Prumo
 After=network.target
 
 [Service]
 User=$(id -un)
 WorkingDirectory=$PWD
-Environment="CADERNO_HOSTS=localhost,$(hostname),$(hostname).local"
-Environment="CADERNO_DOMINIO=$D"
+Environment="PRUMO_HOSTS=localhost,$(hostname),$(hostname).local"
+Environment="PRUMO_DOMINIO=$D"
 ExecStart="$PWD/.venv/bin/uvicorn" app:app --host 0.0.0.0 --port 8800 --no-proxy-headers
 Restart=always
 
@@ -34,10 +38,10 @@ Restart=always
 WantedBy=multi-user.target
 EOF
 sudo systemctl daemon-reload
-sudo systemctl enable caderno-noc
-sudo systemctl restart caderno-noc
+sudo systemctl enable $SVC
+sudo systemctl restart $SVC
 
-sudo tee /etc/nginx/sites-available/caderno >/dev/null <<EOF
+sudo tee /etc/nginx/sites-available/$SITE >/dev/null <<EOF
 server {
     listen 80;
     server_name $D;
@@ -51,7 +55,7 @@ server {
     }
 }
 EOF
-sudo ln -sf /etc/nginx/sites-available/caderno /etc/nginx/sites-enabled/caderno
+sudo ln -sf /etc/nginx/sites-available/$SITE /etc/nginx/sites-enabled/$SITE
 sudo nginx -t
 sudo systemctl reload nginx
 

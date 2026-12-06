@@ -2,7 +2,7 @@
 import getpass, hashlib, hmac, json, os, re, secrets, sys, threading, time
 from pathlib import Path
 
-DATA = Path(os.environ.get("CADERNO_DATA", Path(__file__).parent / "data"))
+DATA = Path(os.environ.get("PRUMO_DATA", os.environ.get("CADERNO_DATA", Path(__file__).parent / "data")))
 ARQ = DATA / "login.json"
 VALIDADE = 12 * 3600
 AREAS = ("notas", "bloco", "agenda", "tarefas", "diario")

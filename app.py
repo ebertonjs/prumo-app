@@ -1,4 +1,4 @@
-"""Caderno NOC: rede local direta ou HTTPS externo (Caddy) com login."""
+"""Prumo: rede local direta ou HTTPS externo (nginx) com login."""
 import ipaddress, os, shutil, sqlite3, subprocess, threading, uuid
 from contextlib import closing
 from datetime import date
@@ -14,12 +14,12 @@ import auth
 import backup
 
 BASE = Path(__file__).parent
-DATA = Path(os.environ.get("CADERNO_DATA", BASE / "data"))
+DATA = Path(os.environ.get("PRUMO_DATA", os.environ.get("CADERNO_DATA", BASE / "data")))
 IMG = DATA / "img"
 IMG.mkdir(parents=True, exist_ok=True)
 DB = DATA / "caderno.db"
 # nomes aceitos no cabecalho Host, alem de IPs (ex.: "raspberrypi,raspberrypi.local")
-HOSTS = {h.strip() for h in os.environ.get("CADERNO_HOSTS", "localhost,raspberrypi,raspberrypi.local,dietpi,dietpi.local").split(",")}
+HOSTS = {h.strip() for h in os.environ.get("PRUMO_HOSTS", os.environ.get("CADERNO_HOSTS", "localhost,raspberrypi,raspberrypi.local,dietpi,dietpi.local")).split(",")}
 
 
 def db():
@@ -50,7 +50,7 @@ def local(ip: str) -> bool:
     return a.is_private or a.is_loopback
 
 
-DOMINIO = os.environ.get("CADERNO_DOMINIO", "").lower()
+DOMINIO = os.environ.get("PRUMO_DOMINIO", os.environ.get("CADERNO_DOMINIO", "")).lower()
 
 # o que cada área liberada permite a um usuário de leitura ver
 CORES = ("amarelo", "verde", "rosa", "roxo", "azul", "cinza")
@@ -105,7 +105,7 @@ async def acesso(req: Request, call_next):
         return JSONResponse({"detail": "Requisicao recusada."}, 403)
     # sem senha cadastrada (só rede local), quem acessa é admin
     usuario = ADMIN
-    if tem_senha and req.url.path != "/login":
+    if tem_senha and req.url.path != "/login" and not publico(req.url.path):
         usuario = auth.valida(req.cookies.get("sessao"))
         if not usuario:
             if req.url.path == "/":
@@ -119,6 +119,34 @@ async def acesso(req: Request, call_next):
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["X-Content-Type-Options"] = "nosniff"
     return resp
+
+
+# arquivos do app instalável: o navegador os busca sem cookie, então não pedem login
+PUBLICOS = {"/manifest.webmanifest", "/sw.js", "/favicon.ico"}
+publico = lambda c: c in PUBLICOS or (c.startswith("/icons/") and "/" not in c[7:] and ".." not in c)
+
+
+@app.get("/manifest.webmanifest")
+def manifesto():
+    return FileResponse(BASE / "static" / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    return FileResponse(BASE / "static" / "sw.js", media_type="text/javascript")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return FileResponse(BASE / "static" / "icons" / "favicon-32.png", media_type="image/png")
+
+
+@app.get("/icons/{nome}")
+def icone(nome: str):
+    f = BASE / "static" / "icons" / nome
+    if not publico("/icons/" + nome) or not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f)
 
 
 class Login(BaseModel):
@@ -320,7 +348,7 @@ class ConfBackup(BaseModel):
     hora: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     dias: int = Field(ge=1, le=365)
     remote: str = Field("", max_length=60)
-    pasta: str = Field("caderno-noc", max_length=100, pattern=r"^[A-Za-z0-9_\-/]*$")
+    pasta: str = Field("prumo", max_length=100, pattern=r"^[A-Za-z0-9_\-/]*$")
 
 
 @app.get("/api/backup")

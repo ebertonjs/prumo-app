@@ -1,14 +1,14 @@
-"""Backup do Caderno NOC: .tar.gz local (banco + imagens) e envio opcional pelo rclone."""
+"""Backup do Prumo: .tar.gz local (banco + imagens) e envio opcional pelo rclone."""
 import json, os, re, shutil, sqlite3, subprocess, tarfile, tempfile, threading, time
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).parent
-DATA = Path(os.environ.get("CADERNO_DATA", BASE / "data"))
-PASTA = Path(os.environ.get("CADERNO_BACKUPS", BASE / "backups"))
+DATA = Path(os.environ.get("PRUMO_DATA", os.environ.get("CADERNO_DATA", BASE / "data")))
+PASTA = Path(os.environ.get("PRUMO_BACKUPS", os.environ.get("CADERNO_BACKUPS", BASE / "backups")))
 CONF = DATA / "backup.json"
-PADRAO = {"automatico": False, "hora": "03:30", "dias": 30, "remote": "", "pasta": "caderno-noc"}
+PADRAO = {"automatico": False, "hora": "03:30", "dias": 30, "remote": "", "pasta": "prumo"}
 trava = threading.Lock()
 TXT = DATA / "txt"  # espelho em texto puro de cada nota, independente do banco
 
@@ -45,10 +45,10 @@ def texto_unico():
 
 
 def conectar_google(token, senha):
-    """Cria no rclone os destinos caderno-drive e caderno-cripto. Nunca sobrescreve."""
+    """Cria no rclone os destinos prumo-drive e prumo-cripto (os antigos caderno-* continuam valendo). Nunca sobrescreve."""
     if not shutil.which("rclone"):
         raise ValueError("rclone não instalado no Pi (sudo apt install rclone)")
-    if {"caderno-drive", "caderno-cripto"} & set(remotes()):
+    if {"prumo-drive", "prumo-cripto", "caderno-drive", "caderno-cripto"} & set(remotes()):
         raise ValueError("Já conectado. Para trocar, apague os destinos com: rclone config")
     ini, fim = token.find("{"), token.rfind("}")
     try:
@@ -70,13 +70,13 @@ def conectar_google(token, senha):
         conf.parent.mkdir(parents=True, exist_ok=True)
         conf.touch(mode=0o600)
         try:
-            conf.write_text(antes + f"\n[caderno-drive]\ntype = drive\nscope = drive\ntoken = {json.dumps(t)}\n"
-                            f"\n[caderno-cripto]\ntype = crypt\nremote = caderno-drive:caderno-noc\npassword = {oculta}\n")
-            rodar("mkdir", "caderno-drive:caderno-noc")  # testa o acesso ao Drive
+            conf.write_text(antes + f"\n[prumo-drive]\ntype = drive\nscope = drive\ntoken = {json.dumps(t)}\n"
+                            f"\n[prumo-cripto]\ntype = crypt\nremote = prumo-drive:prumo\npassword = {oculta}\n")
+            rodar("mkdir", "prumo-drive:prumo")  # testa o acesso ao Drive
         except Exception:
             conf.write_text(antes)
             raise
-        gravar({**ler(), "remote": "caderno-cripto", "pasta": "backups", "automatico": True})
+        gravar({**ler(), "remote": "prumo-cripto", "pasta": "backups", "automatico": True})
 
 
 def ler():
@@ -104,7 +104,7 @@ def remotes():
 
 
 def arquivos():
-    return sorted([*PASTA.glob("caderno-*.tar.gz"), *PASTA.glob("caderno-*.txt")], key=lambda f: f.name, reverse=True)
+    return sorted([*PASTA.glob("prumo-*.tar.gz"), *PASTA.glob("prumo-*.txt"), *PASTA.glob("caderno-*.tar.gz"), *PASTA.glob("caderno-*.txt")], key=lambda f: f.name, reverse=True)
 
 
 def executar():
@@ -112,7 +112,7 @@ def executar():
         conf, msg, ok = ler(), "", False
         try:
             PASTA.mkdir(mode=0o700, parents=True, exist_ok=True)
-            base = f"caderno-{datetime.now():%Y-%m-%d_%H%M%S}"
+            base = f"prumo-{datetime.now():%Y-%m-%d_%H%M%S}"
             destino = PASTA / f"{base}.tar.gz"
             # o .txt vem primeiro: sai mesmo que o banco esteja corrompido
             texto = PASTA / f"{base}.txt"

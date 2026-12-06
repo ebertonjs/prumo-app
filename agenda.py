@@ -7,7 +7,7 @@ import icalendar
 import recurring_ical_events
 
 BASE = Path(__file__).parent
-CONF = Path(os.environ.get("CADERNO_DATA", BASE / "data")) / "agenda.json"
+CONF = Path(os.environ.get("PRUMO_DATA", os.environ.get("CADERNO_DATA", BASE / "data"))) / "agenda.json"
 # só aceita o Google: impede que o servidor seja usado para acessar outros endereços
 FORMATO = re.compile(r"https://calendar\.google\.com/calendar/ical/[A-Za-z0-9%._@\-]+/(private-[A-Za-z0-9]+|public)/basic\.ics")
 VALIDADE = 600

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/img/logo.png" alt="Logo do Prumo" width="120">
+
 # Prumo
 
 **Notas, agenda, tarefas e diário num só lugar. Seu, no seu servidor.**
@@ -62,6 +64,10 @@ Quem tem escala vê, no menu, se está em serviço, quanto falta para acabar e, 
 
 <img src="docs/img/celular.png" alt="Prumo no celular" width="700">
 
+## Instalar como app no celular
+
+O Prumo é um app web instalável (PWA), sem loja e sem APK. No Android, abra o seu endereço no Chrome e toque em **Instalar app** (ou menu ⋮ → *Adicionar à tela inicial*). No iPhone, use o Safari: **Compartilhar → Adicionar à Tela de Início**. Ele abre em tela cheia, com ícone próprio. É preciso HTTPS.
+
 ## Instalar
 
 Testado em Raspberry Pi OS e Debian.
@@ -87,12 +93,12 @@ Abra `http://IP-DO-SERVIDOR:8800`. Para exigir login, defina a senha do admin co
 
 Em **Ajustes**: horário automático, quantos dias guardar, envio ao Google Drive (criptografado) e "Fazer backup agora". Cada nota também vira um `.txt` em `data/txt/`.
 
-Para restaurar:
+Para restaurar (quem instalou antes da mudança de nome usa `caderno-noc` e `caderno-DATA` no lugar de `prumo`):
 
 ```bash
-sudo systemctl stop caderno-noc
-mkdir -p data && tar -xzf backups/caderno-DATA.tar.gz -C data
-sudo systemctl start caderno-noc
+sudo systemctl stop prumo
+mkdir -p data && tar -xzf backups/prumo-DATA.tar.gz -C data
+sudo systemctl start prumo
 ```
 
 ## Google Agenda
